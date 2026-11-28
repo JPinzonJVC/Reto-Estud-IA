@@ -218,8 +218,8 @@ function renderInsightPanel() {
         const hR = (r.renovaciones_efectivas / maxV) * plotH;
         const hC = (r.retiros_cancelaciones / maxV) * plotH;
         return `<rect x="${gx}" y="${pad.t + plotH - hA}" width="${bw}" height="${hA}" rx="3" fill="var(--teal)" data-tip="${r.periodo_mes} · Altas nuevas: ${r.altas_nuevas}"/>
-                <rect x="${gx + bw + 2}" y="${pad.t + plotH - hR}" width="${bw}" height="${hR}" rx="3" fill="var(--brand)" data-tip="${r.periodo_mes} · Renovaciones: ${r.renovaciones_efectivas}"/>
-                <rect x="${gx + (bw + 2) * 2}" y="${pad.t + plotH - hC}" width="${bw}" height="${hC}" rx="3" fill="var(--danger)" data-tip="${r.periodo_mes} · Retiros: ${r.retiros_cancelaciones}"/>
+                <rect x="${gx + bw + 2}" y="${pad.t + plotH - hR}" width="${bw}" height="${hR}" rx="3" fill="var(--brand)" data-tip="${r.periodo_mes} · Renovaciones: ${r.renovaciones_efectivas}${r.tasa_renovacion_pct != null ? ' · ' + r.tasa_renovacion_pct + '% tasa renovación' : ''}"/>
+                <rect x="${gx + (bw + 2) * 2}" y="${pad.t + plotH - hC}" width="${bw}" height="${hC}" rx="3" fill="var(--danger)" data-tip="${r.periodo_mes} · Retiros: ${r.retiros_cancelaciones}${r.tasa_churn_pct != null ? ' · ' + r.tasa_churn_pct + '% tasa retiro' : ''}"/>
                 <text x="${gx + bw * 1.5 + 2}" y="${h - 9}" text-anchor="middle" font-size="9" font-weight="600" fill="var(--muted)">${escapeHtml(r.periodo_mes.slice(2))}</text>`;
       })
       .join('');
@@ -490,10 +490,12 @@ function renderDistribution(dist) {
   const desc = byId('distribution-description');
   const mapCfg = {
     nivel: { list: dist.por_nivel || [], key: 'nivel', mode: 'donut', title: 'nivel de membresía' },
+    tipo: { list: dist.por_tipo || [], key: 'tipo', mode: 'bars', title: 'tipo de membresía' },
     tamano: { list: dist.por_tamano || [], key: 'tamano', mode: 'donut', title: 'tamaño empresarial' },
     empleados: { list: dist.por_rango_empleados || [], key: 'rango_empleados', mode: 'bars', title: 'rango de empleados' },
     sector: { list: dist.por_sector || [], key: 'sector', mode: 'bars', title: 'sector económico' },
     subsector: { list: dist.por_subsector || [], key: 'subsector', mode: 'bars', title: 'subsector económico' },
+    ciudad: { list: dist.por_ciudad || [], key: 'ciudad', mode: 'bars', title: 'ciudad de empresa' },
   };
   const cfg = mapCfg[state.distView] || mapCfg.nivel;
   const items = cfg.list;
@@ -926,9 +928,9 @@ function renderSatisfaction(items) {
     items
       .map(
         (item) =>
-          `<tr><td>${escapeHtml(item.periodo_mes || 'Sin periodo')}</td><td>${escapeHtml(item.tipo_encuesta || 'POST_EVENTO')}</td><td>${item.respuestas}</td><td><strong>${item.promedio_satisfaccion}</strong></td><td>${item.satisfaccion_alta_pct ?? 0}%</td><td>+${item.nps_adaptado_1_5}</td><td>${item.nps_oficial_0_10 !== null && item.nps_oficial_0_10 !== undefined ? item.nps_oficial_0_10 : '<span class="sem-pill NO_APLICA">Pendiente 0–10</span>'}</td></tr>`
+          `<tr><td>${escapeHtml(item.periodo_mes || 'Sin periodo')}</td><td>${escapeHtml(item.nombre_evento || '—')}</td><td>${escapeHtml(item.linea_oferta || '—')}</td><td>${escapeHtml(item.tipo_encuesta || 'POST_EVENTO')}</td><td>${item.respuestas}</td><td><strong>${item.promedio_satisfaccion}</strong></td><td>${item.satisfaccion_alta_pct ?? 0}%</td><td>+${item.nps_adaptado_1_5}</td><td>${item.nps_oficial_0_10 !== null && item.nps_oficial_0_10 !== undefined ? item.nps_oficial_0_10 : '<span class="sem-pill NO_APLICA">Pendiente 0–10</span>'}</td></tr>`
       )
-      .join('') || '<tr><td colspan="7">Sin encuestas para este periodo.</td></tr>';
+      .join('') || '<tr><td colspan="9">Sin encuestas para este periodo.</td></tr>';
 }
 
 async function refreshCommSegmentsOnly() {
@@ -964,6 +966,7 @@ async function refresh() {
   const period = byId('period-filter').value;
   const kam = byId('kam-filter').value;
   const level = byId('level-filter').value;
+  const tipo = byId('tipo-filter').value;
   const sector = byId('sector-filter').value;
   const subsector = byId('subsector-filter').value;
   const size = byId('size-filter').value;
@@ -999,6 +1002,7 @@ async function refresh() {
           query({
             kam_id: kam,
             nivel_membresia: level,
+            tipo_membresia: tipo,
             sector,
             subsector,
             tamano_empresa: size,
@@ -1018,13 +1022,14 @@ async function refresh() {
         endpoints.audience +
           query({ ...dates, kam_id: kam, ciudad_evento: eventCity, linea_oferta: line, modalidad: modality })
       ),
-      request(endpoints.pillars + query({ kam_id: kam, nivel_membresia: level, sector, pais: country })),
-      request(endpoints.kams),
+      request(endpoints.pillars + query({ kam_id: kam, nivel_membresia: level, tipo_membresia: tipo, sector, pais: country })),
+      request(endpoints.kams + query({ kam_id: kam, nivel_membresia: level, tipo_membresia: tipo, sector, pais: country })),
       request(
         endpoints.distribution +
           query({
             kam_id: kam,
             nivel_membresia: level,
+            tipo_membresia: tipo,
             sector,
             subsector,
             tamano_empresa: size,
@@ -1035,7 +1040,7 @@ async function refresh() {
       ),
       request(endpoints.evolution + query({ kam_id: kam })),
       request(endpoints.eventKpis + query({ linea_oferta: line, modalidad: modality })),
-      request(endpoints.segmentKpis + query({ dimension: state.segDim, kam_id: kam, pais: country })),
+      request(endpoints.segmentKpis + query({ dimension: state.segDim, kam_id: kam, pais: country, tipo_membresia: tipo })),
       request(
         endpoints.commSegments +
           query({ segmento_codigo: state.commSegment, kam_id: kam, solo_aptos: state.habeasOnly ? 'true' : '' })
@@ -1089,8 +1094,8 @@ async function initialize() {
     byId('data-date').textContent = `Corte ${overview.fecha_referencia}`;
     byId('active-count').textContent = overview.afiliados_activos;
     byId('retention-detail').textContent = `${overview.tasa_retencion_historica_pct}% permanencia histórica`;
-    byId('service-rate').textContent = `${overview.porcentaje_afiliados_en_servicios}%`;
-    byId('service-detail').textContent = `${overview.empresas_con_servicio} de ${overview.afiliados_activos} activos`;
+    byId('service-rate').textContent = `${overview.porcentaje_afiliados_en_servicios_trimestre ?? overview.porcentaje_afiliados_en_servicios}%`;
+    byId('service-detail').textContent = `${overview.empresas_con_servicio_trimestre ?? overview.empresas_con_servicio} ult. trimestre · ${overview.empresas_con_servicio} anual / ${overview.afiliados_activos} activos`;
     byId('expiring-count').textContent = overview.vencimientos_proximos['90'];
     byId('risk-red-detail').textContent = `${overview.semaforo_riesgo?.ROJO || 0} en semáforo rojo`;
     byId('source-caption').textContent = `DWH activo (${overview.fuente_datos}) · Silver 3NF + Gold Estrella.`;
@@ -1103,6 +1108,7 @@ async function initialize() {
     );
     appendOptions(byId('kam-filter'), flt.kams);
     appendOptions(byId('level-filter'), flt.niveles_membresia);
+    appendOptions(byId('tipo-filter'), flt.tipos_membresia);
     appendOptions(byId('sector-filter'), flt.sectores);
     appendOptions(byId('subsector-filter'), flt.subsectores);
     appendOptions(byId('size-filter'), flt.tamanos_empresa);

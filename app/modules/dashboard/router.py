@@ -38,12 +38,46 @@ def get_dashboard_filters(db: Session = Depends(get_db)) -> dict[str, list[str]]
 
 
 @dashboard_router.get("/overview")
-def get_overview(
+def get_overview(  # pylint: disable=too-many-positional-arguments
     fecha_referencia: date = Query(default=date(2026, 11, 13)),
+    kam_id: str | None = None,
+    nivel_membresia: str | None = None,
+    tipo_membresia: str | None = None,
+    sector: str | None = None,
+    subsector: str | None = None,
+    tamano_empresa: str | None = None,
+    rango_empleados: str | None = None,
+    estado_membresia: str | None = None,
+    ciudad: str | None = None,
+    pais: str | None = None,
+    semaforo: str | None = None,
+    fecha_desde: str | None = None,
+    fecha_hasta: str | None = None,
+    ciudad_evento: str | None = None,
+    linea_oferta: str | None = None,
+    modalidad: str | None = None,
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     """Compone los indicadores ejecutivos, semáforo de riesgo y vencimientos."""
-    return _repository(db).obtener_resumen(fecha_referencia)
+    return _repository(db).obtener_resumen(
+        fecha_referencia,
+        kam_id=kam_id,
+        nivel_membresia=nivel_membresia,
+        tipo_membresia=tipo_membresia,
+        sector=sector,
+        subsector=subsector,
+        tamano_empresa=tamano_empresa,
+        rango_empleados=rango_empleados,
+        estado_membresia=estado_membresia,
+        ciudad=ciudad,
+        pais=pais,
+        semaforo=semaforo,
+        fecha_desde=fecha_desde,
+        fecha_hasta=fecha_hasta,
+        ciudad_evento=ciudad_evento,
+        linea_oferta=linea_oferta,
+        modalidad=modalidad,
+    )
 
 
 @dashboard_router.get("/membership-evolution")
@@ -60,16 +94,21 @@ def get_membership_evolution(
 
 
 @dashboard_router.get("/segment-kpis")
-def get_segment_kpis(
+def get_segment_kpis(  # pylint: disable=too-many-positional-arguments
     dimension: str = Query(default="sector_economico"),
     kam_id: str | None = None,
     pais: str | None = None,
+    tipo_membresia: str | None = None,
     top_n: int = Query(default=15, ge=3, le=50),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     """Retorna KPIs por sector, subsector, tamaño de empresa, empleados o nivel."""
     return _repository(db).obtener_kpis_segmentos_empresariales(
-        dimension=dimension, kam_id=kam_id, pais=pais, top_n=top_n
+        dimension=dimension,
+        kam_id=kam_id,
+        pais=pais,
+        tipo_membresia=tipo_membresia,
+        top_n=top_n,
     )
 
 
