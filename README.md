@@ -12,6 +12,7 @@ Plataforma modular para **análisis de datos, modelos de Machine Learning (Churn
 ---
 
 ## 📋 Tabla de Contenidos
+- [Diagrama de Flujo del Proyecto](#-diagrama-de-flujo-del-proyecto)
 - [Estructura del Proyecto](#-estructura-del-proyecto)
 - [Diagrama ERM de la Base de Datos (26 Tablas: Silver 3NF + Gold Estrella + Audit)](#-diagrama-erm-de-la-base-de-datos-26-tablas-silver-3nf--gold-estrella--audit)
 - [Arquitectura de CI/CD para Analítica & ML](#-arquitectura-de-cicd-para-analítica--ml)
@@ -21,6 +22,157 @@ Plataforma modular para **análisis de datos, modelos de Machine Learning (Churn
 - [Instalación y Configuración Local](#-instalación-y-configuración-local)
 - [Ejecución de Checks y Pruebas](#-ejecución-de-checks-y-pruebas)
 - [Despliegue con Docker y PostgreSQL](#-despliegue-con-docker-y-postgresql)
+
+---
+
+## 🔄 Diagrama de Flujo del Proyecto
+
+Visión de punta a punta del ciclo de vida de los datos en ACTHO 360, desde la ingesta de las fuentes crudas hasta los tableros ejecutivos y los modelos de Machine Learning.
+
+```mermaid
+flowchart TD
+    %% ─────────────── FUENTES ───────────────
+    subgraph FUENTES["📂 Fuentes de Datos"]
+        F1["🗂️ 46 CSVs crudos\n(input/CSV/)"]
+        F2["☁️ Google Drive\n(extractores Zoho / Drive)"]
+    end
+
+    %% ─────────────── BRONZE ───────────────
+    subgraph BRONZE["🥉 Capa Bronze — Ingesta y Verificación"]
+        B1["Normalización de nombres\n(normalizer.py)"]
+        B2["Copia inmutable SHA-256\n(bronze.py)"]
+        B3["Registro de hash\naudit_hashes_fuentes_bronze"]
+    end
+
+    %% ─────────────── SILVER ───────────────
+    subgraph SILVER["🥈 Capa Silver — Modelo 3NF (13 tablas)"]
+        S1["Reconstrucción histórica\nSCD Tipo 2 (scd2.py)"]
+        S2["Dimensiones maestras\nKAMs · Empresas · Personas\nEventos · Geografía · Membresías"]
+        S3["Tablas de hechos\nAsistencias · Encuestas · Movimientos CRM"]
+        S4["Bridge Persona ↔ Empresa"]
+    end
+
+    %% ─────────────── GOLD ───────────────
+    subgraph GOLD["🥇 Capa Gold — Esquema Estrella (7 tablas)"]
+        G1["gold_dim_empresa_360\n(360° empresa + riesgo + ML scores)"]
+        G2["gold_dim_evento_kpis\n(KPIs por evento)"]
+        G3["gold_fact_asistencias_bi\ngold_fact_encuestas_bi"]
+        G4["gold_fact_evolucion_membresias_mes"]
+        G5["gold_mart_segmentos_comunicaciones\n(8 segmentos Habeas Data)"]
+        G6["gold_ml_resultados_empresa\n(versiones de inferencia ML)"]
+    end
+
+    %% ─────────────── AUDIT ───────────────
+    subgraph AUDIT["📋 Capa Audit — Gobierno y Calidad (6 tablas)"]
+        A1["audit_ejecuciones_etl\naudit_cargas · audit_registros_rechazados"]
+        A2["audit_calidad_datos\naudit_reconciliacion_origen_destino"]
+        A3["audit_ingestion_watermarks\n(cursores incrementales)"]
+    end
+
+    %% ─────────────── POSTGRES ───────────────
+    subgraph DB["🐘 PostgreSQL DWH"]
+        PG["26 tablas persistidas\nvía UPSERT idempotente\n(postgres_loader.py + Alembic)"]
+    end
+
+    %% ─────────────── ML ───────────────
+    subgraph ML["🤖 Machine Learning Pipeline"]
+        ML1["Ingeniería de características\n(features.py)"]
+        ML2["K-Means RFM-S Clustering\n(.joblib cacheado)"]
+        ML3["Scores: fidelidad · churn\nconversión · línea recomendada"]
+        ML4["Persistencia en gold_ml_resultados_empresa\n+ Redis cache L1"]
+    end
+
+    %% ─────────────── DASHBOARD ───────────────
+    subgraph DASH["📊 Dashboard Ejecutivo ACTHO 360"]
+        D1["🏢 Executive DWH Gold\n(KPIs globales + semáforos)"]
+        D2["📅 Participación & Eventos\n(asistencia · penetración · NLP)"]
+        D3["💳 Portafolio & Membresías\n(evolución mes a mes · vencimientos)"]
+        D4["🔬 Experiencia & NLP\n(satisfacción · NPS · temas)"]
+        D5["🤖 ML Dashboard\n(clustering · churn · recomendaciones)"]
+        D6["🔀 Monitor ETL / Prefect\n(estado del pipeline en vivo)"]
+    end
+
+    %% ─────────────── API ───────────────
+    subgraph API["⚡ FastAPI + React"]
+        R1["Endpoints REST\n/dashboard · /ml · /retention · /analytics"]
+        R2["React frontend compilado\n(multi-stage Dockerfile)"]
+    end
+
+    %% ─────────────── CI/CD ───────────────
+    subgraph CICD["🔁 CI/CD GitHub Actions"]
+        CI1["Lint · mypy · Bandit · pip-audit"]
+        CI2["Pytest + cobertura ≥ 75%"]
+        CI3["Docker build & push (GHCR)"]
+    end
+
+    %% ─────────────── FLUJO PRINCIPAL ───────────────
+    F1 --> B1
+    F2 --> B1
+    B1 --> B2
+    B2 --> B3
+    B2 --> S1
+    S1 --> S2
+    S2 --> S3
+    S3 --> S4
+    S2 --> SILVER
+    SILVER --> GOLD
+    S2 --> G1
+    S3 --> G2
+    S3 --> G3
+    S3 --> G4
+    G1 --> G5
+    G1 --> G6
+
+    SILVER --> AUDIT
+    B3 --> A1
+    S1 --> A2
+    F2 --> A3
+
+    SILVER --> DB
+    GOLD --> DB
+    AUDIT --> DB
+
+    DB --> ML1
+    ML1 --> ML2
+    ML2 --> ML3
+    ML3 --> ML4
+    ML4 --> DB
+
+    DB --> R1
+    ML4 --> R1
+    R1 --> R2
+
+    R1 --> D1
+    R1 --> D2
+    R1 --> D3
+    R1 --> D4
+    R1 --> D5
+    R1 --> D6
+
+    DB --> CICD
+    R2 --> CICD
+
+    %% ─────────────── ESTILOS ───────────────
+    classDef bronze fill:#cd7f32,color:#fff,stroke:#a0522d
+    classDef silver fill:#c0c0c0,color:#222,stroke:#999
+    classDef gold fill:#ffd700,color:#333,stroke:#b8860b
+    classDef audit fill:#6a5acd,color:#fff,stroke:#483d8b
+    classDef db fill:#336791,color:#fff,stroke:#1a4a6b
+    classDef ml fill:#ff6b6b,color:#fff,stroke:#c0392b
+    classDef dash fill:#27ae60,color:#fff,stroke:#1a7a40
+    classDef api fill:#2980b9,color:#fff,stroke:#1a5276
+    classDef cicd fill:#e67e22,color:#fff,stroke:#a04000
+
+    class B1,B2,B3 bronze
+    class S1,S2,S3,S4 silver
+    class G1,G2,G3,G4,G5,G6 gold
+    class A1,A2,A3 audit
+    class PG db
+    class ML1,ML2,ML3,ML4 ml
+    class D1,D2,D3,D4,D5,D6 dash
+    class R1,R2 api
+    class CI1,CI2,CI3 cicd
+```
 
 ---
 
