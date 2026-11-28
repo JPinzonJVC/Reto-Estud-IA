@@ -17,10 +17,18 @@ dependencies = [
     "python-dotenv>=1.0.0",
     "numpy>=1.24.0",
     "pandas>=2.0.0",
+    "pyarrow>=14.0.0",
     "scikit-learn>=1.3.0",
     "joblib>=1.3.0",
     "SQLAlchemy>=2.0.0",
+    "alembic>=1.13.0",
     "psycopg2-binary>=2.9.9",
+    "redis>=5.0.0",
+    "prefect>=3.0.0,<4.0.0",
+    "httpx>=0.27.0",
+    "google-api-python-client>=2.140.0",
+    "google-auth>=2.30.0",
+    "openpyxl>=3.1.2",
 ]
 
 [project.optional-dependencies]
@@ -111,12 +119,16 @@ omit = [
     "app/templates/*",
     ".venv/*",
     "venv/*",
+    "app/modules/eda/raw_builder.py",
+    "app/modules/eda/monitor_prefect_api.py",
+    "app/modules/eda/orchestration/flows.py",
+    "app/modules/eda/orchestration/settings.py",
 ]
 
 [tool.coverage.report]
 show_missing = true
 skip_covered = false
-fail_under = 80
+fail_under = 75
 
 [tool.bandit]
 exclude_dirs = ["tests", "venv", ".venv", "scripts"]

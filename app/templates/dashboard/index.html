@@ -1,29 +1,189 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ title }}</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/react/app.css">
 </head>
 <body>
-    <header class="navbar">
-        <h1>Reto EstudIA - Analítica & ML</h1>
-    </header>
-    <main class="container">
-        <section class="card">
-            <h2>Módulo de Retención</h2>
-            <p>Diagnóstico predictivo de churn y acciones de mitigación.</p>
-        </section>
-        <section class="card">
-            <h2>Módulo de Machine Learning</h2>
-            <p>Pipelines de features, clustering e inferencia estadística.</p>
-        </section>
-        <section class="card">
-            <h2>Módulo de Analítica</h2>
-            <p>Métricas clave de desempeño y embudo de conversión.</p>
-        </section>
-    </main>
-    <script src="/static/js/main.js"></script>
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
+
+  <main class="dashboard-shell">
+    <aside class="sidebar" aria-label="Navegación del dashboard">
+      <div class="sidebar-brand">
+        <a class="brand" href="#overview" data-tab-target="overview" aria-label="ACTHO 360">
+          act<span>h</span>o <strong>360</strong>
+        </a>
+        <span class="badge-silver">DWH</span>
+      </div>
+
+      <div class="sidebar-divider" aria-hidden="true"></div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Vistas del tablero">
+        <button class="nav-link is-active" type="button" role="tab" aria-selected="true" data-tab="overview" data-title="Resumen ejecutivo">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Resumen</span>
+        </button>
+        <button class="nav-link" type="button" role="tab" aria-selected="false" data-tab="participation" data-title="Participación y KPIs de eventos">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>
+          <span>Eventos y KPIs</span>
+        </button>
+        <button class="nav-link" type="button" role="tab" aria-selected="false" data-tab="portfolio" data-title="Sectores, cartera y segmentos">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Sectores y Cartera</span>
+        </button>
+        <button class="nav-link" type="button" role="tab" aria-selected="false" data-tab="experience" data-title="Satisfacción, NPS y temas NLP">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Satisfacción y NLP</span>
+        </button>
+        <button class="nav-link" type="button" role="tab" aria-selected="false" data-tab="ml" data-title="Machine Learning">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>
+          <span>Modelos ML</span>
+        </button>
+        <button class="nav-link" type="button" role="tab" aria-selected="false" data-tab="etl" data-title="Orquestación Prefect & DWH Medallion">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Orquestación</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="sidebar-card-dot" aria-hidden="true"></span>
+        <strong>ACTHO 360 · Data Warehouse</strong>
+        <p id="source-caption">Modelo Silver 3NF + Esquema Estrella Gold en tiempo real.</p>
+      </div>
+    </aside>
+
+    <section class="dashboard-content">
+      <header class="topbar" id="overview">
+        <div class="topbar-title">
+          <p class="breadcrumb">ACTHO 360 / <span>Tablero Ejecutivo DWH</span></p>
+          <h1 id="view-heading">Resumen ejecutivo</h1>
+        </div>
+
+        <div class="topbar-pill">
+          <button id="toggle-filters-btn" type="button" class="pill-btn" aria-expanded="false" aria-controls="filters-drawer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>Filtros</span>
+            <em id="active-filters-badge" class="pill-count">0</em>
+          </button>
+          <time id="data-date" class="pill-date">Corte…</time>
+          <span id="filter-status" class="pill-status" aria-live="polite">Cargando…</span>
+          <button id="theme-toggle" type="button" class="icon-btn" aria-label="Cambiar modo de color" title="Cambiar tema">
+            <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="filters-drawer" class="filters-drawer" hidden aria-label="Filtros del tablero">
+        <div class="filters">
+          <label>Periodo<select id="period-filter"><option value="">Todos los periodos</option></select></label>
+          <label>Ejecutiva KAM<select id="kam-filter"><option value="">Todas las KAM</option></select></label>
+          <label>Nivel<select id="level-filter"><option value="">Todos los niveles</option></select></label>
+          <label>Sector<select id="sector-filter"><option value="">Todos los sectores</option></select></label>
+          <label>Subsector<select id="subsector-filter"><option value="">Todos los subsectores</option></select></label>
+          <label>Tamaño<select id="size-filter"><option value="">Todos los tamaños</option></select></label>
+          <label>Empleados<select id="employees-filter"><option value="">Todos los rangos</option></select></label>
+          <label>Semáforo<select id="semaphore-filter"><option value="">Todos los niveles</option></select></label>
+          <label>Estado<select id="membership-status-filter"><option value="">Todos los estados</option></select></label>
+          <label>País<select id="country-filter"><option value="">Todos los países</option></select></label>
+          <label>Ciudad empresa<select id="city-filter"><option value="">Todas las ciudades</option></select></label>
+          <label>Ciudad asistente<select id="event-city-filter"><option value="">Todas las ciudades</option></select></label>
+          <label>Línea 2027<select id="line-filter"><option value="">Todas las líneas</option></select></label>
+          <label>Modalidad<select id="modality-filter"><option value="">Todas las modalidades</option></select></label>
+          <button id="clear-filters" type="button" class="btn-reset">Limpiar filtros</button>
+        </div>
+      </section>
+
+      <section class="metric-grid" aria-label="Métricas principales">
+        <article class="kpi-card">
+          <div class="kpi-icon violet" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span>Afiliados activos</span>
+            <strong id="active-count">—</strong>
+            <small id="retention-detail">Membresías vigentes</small>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-icon teal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span>En servicios</span>
+            <strong id="service-rate">—</strong>
+            <small id="service-detail">Afiliados con asistencia</small>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-icon indigo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span>Asistencias</span>
+            <strong id="attendance-count">—</strong>
+            <small id="attendance-detail">Afiliados y leads</small>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-icon cyan" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span>Renovaciones</span>
+            <strong id="renewal-count">—</strong>
+            <small id="renewal-detail">Movimientos CRM</small>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-icon gold" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span>Satisfacción</span>
+            <strong id="satisfaction-score">—</strong>
+            <small id="nps-detail">Promedio escala 1–5</small>
+          </div>
+        </article>
+
+        <article class="kpi-card warning">
+          <div class="kpi-icon orange" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="kpi-body">
+            <span>Vencen en 90 días</span>
+            <strong id="expiring-count">—</strong>
+            <small id="risk-red-detail">Prioridad comercial</small>
+          </div>
+        </article>
+      </section>
+
+      <!-- VISTA 1: RESUMEN EJECUTIVO -->
+{% include 'dashboard/overview.partial.html' %}
+
+      <!-- VISTA 2: PARTICIPACIÓN Y KPIS DE EVENTOS -->
+{% include 'dashboard/participation.partial.html' %}
+
+      <!-- VISTA 3: SECTORES, CARTERA Y 8 SEGMENTOS -->
+{% include 'dashboard/portfolio.partial.html' %}
+
+      <!-- VISTA 4: SATISFACCIÓN, NPS Y TEMAS NLP -->
+{% include 'dashboard/experience.partial.html' %}
+
+      <!-- VISTA 5: MODELOS ML (ESPACIO RESERVADO) -->
+{% include 'dashboard/ml.partial.html' %}
+
+      <!-- VISTA 6: ORQUESTACIÓN PREFECT & DWH MEDALLION -->
+{% include 'dashboard/etl.partial.html' %}
+    </section>
+  </main>
+  <script type="module" src="/static/react/app.js"></script>
+  <script src="/static/js/dashboard.js"></script>
 </body>
 </html>

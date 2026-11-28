@@ -70,14 +70,42 @@ dmypy.json
 .DS_Store
 Thumbs.db
 
+# Frontend React + Vite
+frontend/node_modules/
+frontend/dist/
+app/static/react/
+npm-debug.log*
+
 # Logs
 logs/*
 !logs/.gitkeep
 *.log
 
-# Data input & datasets (no se suben al repositorio)
+# Data input & datasets (no se suben al repositorio, se conserva estructura Medallion)
+input.zip
 input/*
 !input/.gitkeep
+!input/bronze/
+input/bronze/*
+!input/bronze/.gitkeep
+!input/silver/
+input/silver/*
+!input/silver/.gitkeep
+!input/gold/
+input/gold/*
+!input/gold/.gitkeep
+!input/audit/
+input/audit/*
+!input/audit/.gitkeep
+!input/normalizados/
+input/normalizados/*
+!input/normalizados/.gitkeep
+!input/CSV/
+input/CSV/*
+!input/CSV/.gitkeep
+!input/duplicados/
+input/duplicados/*
+!input/duplicados/.gitkeep
 assitencias/
 *.csv
 *.parquet
@@ -94,3 +122,7 @@ app/modules/machine_learning/models/*
 *.onnx
 *.pt
 *.pth
+
+# Credenciales y llaves privadas locales
+secrets/
+*.sa.json

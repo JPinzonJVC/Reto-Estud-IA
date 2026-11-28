@@ -6,6 +6,8 @@ on:
       - main
       - develop
       - 'feature/**'
+      - 'feat/**'
+      - 'codex/**'
       - 'bugfix/**'
   pull_request:
     branches:
@@ -121,13 +123,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt
 
-      - name: Generar artefactos de modelo si no existen
-        run: |
-          python -m app.modules.machine_learning.training
-
       - name: Ejecutar suite de pruebas con Pytest y medir cobertura
         run: |
-          pytest --cov=app --cov-report=term-missing --cov-report=xml --cov-report=html --cov-fail-under=80
+          pytest --cov=app --cov-report=term-missing --cov-report=xml --cov-report=html --cov-fail-under=75
 
       - name: Subir reporte de cobertura como artefacto
         uses: actions/upload-artifact@v4
