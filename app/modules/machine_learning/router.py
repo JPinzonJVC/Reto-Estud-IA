@@ -15,6 +15,10 @@ from app.modules.eda.ml.common.registry import (
     artifacts_root_from_environment,
 )
 from app.modules.eda.ml.persistence import list_result_page, list_results
+from app.modules.eda.ml.trends import (
+    METRICAS_TENDENCIA,
+    proyectar_tendencia_mensual,
+)
 from app.modules.machine_learning.schemas import (
     EstadoEspacioMLResponse,
     PaginaResultadosMlResponse,
@@ -31,6 +35,26 @@ ML_CASES = (
     "churn_heuristico",
     "lead_prioridad",
 )
+
+
+@ml_router.get("/tendencias/membresias")
+def get_membership_trend_projection(
+    metrica: str = Query(default="altas_nuevas"),
+    horizonte_meses: int = Query(default=3, ge=1, le=12),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Retorna historial y proyección exploratoria de métricas mensuales Gold."""
+    if metrica not in METRICAS_TENDENCIA:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Métrica no disponible. Opciones: {', '.join(METRICAS_TENDENCIA)}",
+        )
+    snapshot = cargar_snapshot_dwh(db)
+    return proyectar_tendencia_mensual(
+        snapshot.fact_evolucion_mes,
+        metrica=metrica,
+        horizonte_meses=horizonte_meses,
+    )
 
 
 @ml_router.get("/resumen", response_model=ResumenMlResponse)

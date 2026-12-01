@@ -1,8 +1,9 @@
 <section class="view-panel is-active" data-view="overview" role="tabpanel">
-        <div class="bento-grid">
-          <article class="panel span-7">
+        <div class="bento-grid overview-z-grid">
+          <article class="panel span-7 overview-z-trend">
             <div class="panel-head">
               <div><p class="eyebrow">Dinámica temporal DWH</p><h2>Evolución mensual de membresías y asistencias</h2></div>
+              <button id="overview-insight-link" class="panel-jump" type="button" data-tab-target="participation">Ver eventos y tendencias <span aria-hidden="true">↗</span></button>
               <div class="chart-toggle">
                 <button data-insight="memberships" class="is-active" type="button">Membresías</button>
                 <button data-insight="trend" type="button">Asistencias</button>
@@ -13,18 +14,20 @@
             <div id="insight-view" class="chart-view" aria-live="polite"></div>
           </article>
 
-          <article class="panel span-5">
+          <article class="panel span-5 overview-z-risk">
             <div class="panel-head">
               <div><p class="eyebrow">Retención preventiva</p><h2>Semáforo de riesgo de renovación</h2></div>
+              <button class="panel-jump" type="button" data-tab-target="portfolio">Ver cartera <span aria-hidden="true">↗</span></button>
               <span id="semaphore-rate-tag" class="tag soft-violet">—</span>
             </div>
             <p class="chart-description">Evaluación multicriterio de vencimiento, inactividad trimestral, satisfacción y monocontacto.</p>
             <div id="semaphore-overview" class="chart-view" aria-live="polite"></div>
           </article>
 
-          <article class="panel span-6">
+          <article class="panel span-5 overview-z-expiry">
             <div class="panel-head">
               <div><p class="eyebrow">Vencimientos 30 / 60 / 90 días</p><h2>Curva de renovación</h2></div>
+              <button class="panel-jump" type="button" data-tab-target="portfolio">Ver renovaciones <span aria-hidden="true">↗</span></button>
               <div class="panel-actions">
                 <div class="chart-toggle">
                   <button data-exp-view="global" class="is-active" type="button">Global</button>
@@ -37,9 +40,10 @@
             <div id="expirations-view" class="chart-view" aria-live="polite"></div>
           </article>
 
-          <article class="panel span-6">
+          <article class="panel span-7 overview-z-distribution">
             <div class="panel-head">
               <div><p class="eyebrow">Composición base activa</p><h2>Distribución de afiliados</h2></div>
+              <button class="panel-jump" type="button" data-tab-target="portfolio">Explorar segmentos <span aria-hidden="true">↗</span></button>
               <div class="chart-toggle">
                 <button data-dist-view="nivel" class="is-active" type="button">Nivel</button>
                 <button data-dist-view="tipo" type="button">Tipo</button>
@@ -54,17 +58,19 @@
             <div id="distribution-view" class="chart-view" aria-live="polite"></div>
           </article>
 
-          <article class="panel span-7">
+          <article class="panel span-7 overview-z-kams">
             <div class="panel-head">
               <div><p class="eyebrow">Gestión comercial</p><h2>Cartera y servicio por KAM</h2></div>
+              <button class="panel-jump" type="button" data-tab-target="portfolio">Ver detalle comercial <span aria-hidden="true">↗</span></button>
               <span class="tag soft-violet">Top ejecutivas</span>
             </div>
             <div id="overview-kams-chart" class="chart-view" aria-live="polite"></div>
           </article>
 
-          <article class="panel span-5">
+          <article class="panel span-5 overview-z-offer">
             <div class="panel-head">
               <div><p class="eyebrow">Oferta comercial 2027</p><h2>Afiliados vs. Leads por línea</h2></div>
+              <button class="panel-jump" type="button" data-tab-target="participation">Ver participación <span aria-hidden="true">↗</span></button>
               <span id="leads-ratio-tag" class="tag">—</span>
             </div>
             <p class="chart-description">Participación de afiliados (violeta) frente a prospectos no afiliados (naranja).</p>

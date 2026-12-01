@@ -1,0 +1,116 @@
+.ml-trend-panel {
+  margin: 24px 0;
+  padding: 24px;
+}
+
+.ml-trend-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+
+.ml-trend-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+}
+
+.ml-trend-header .eyebrow {
+  margin: 0 0 5px;
+  color: var(--brand);
+  font-size: .72rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.ml-trend-subtitle,
+.ml-trend-status,
+.ml-trend-note {
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.ml-trend-subtitle { margin: 0; }
+.ml-trend-status { min-height: 1.25em; margin: 16px 0 4px; }
+.ml-trend-note { margin: 12px 0 0; }
+
+.ml-trend-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 8px;
+}
+
+.ml-trend-highlights article {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--surface) 72%, var(--brand) 4%);
+}
+
+.ml-trend-highlights span { color: var(--muted); font-size: .73rem; }
+.ml-trend-highlights strong { overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
+
+.ml-trend-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ml-trend-controls label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 650;
+}
+
+.ml-trend-controls select {
+  min-width: 160px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.ml-trend-chart { width: 100%; overflow-x: auto; }
+.ml-trend-chart > p { margin: 16px 0; color: var(--muted); font-size: .9rem; }
+.ml-trend-svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.ml-trend-svg .grid { stroke: var(--line); stroke-dasharray: 4 5; }
+.ml-trend-svg .axis-label { fill: var(--muted); font-size: 11px; }
+.ml-trend-svg .section-label { fill: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .08em; }
+.ml-trend-svg .history-line { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ml-trend-svg .projection-line { fill: none; stroke: var(--cyan); stroke-width: 3; stroke-dasharray: 7 5; stroke-linecap: round; stroke-linejoin: round; }
+.ml-trend-svg .forecast-band { fill: var(--cyan); opacity: .16; }
+.ml-trend-svg .forecast-separator { stroke: var(--muted); stroke-dasharray: 3 5; opacity: .7; }
+.ml-trend-svg .observed-point { fill: var(--surface); stroke: var(--brand); stroke-width: 2.5; }
+.ml-trend-svg .projected-point { fill: var(--surface); stroke: var(--cyan); stroke-width: 2.5; }
+
+.ml-trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.ml-trend-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.ml-trend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.ml-trend-dot.observed { background: var(--brand); }
+.ml-trend-dot.projected { background: var(--cyan); }
+.ml-trend-band { display: inline-block; width: 16px; height: 9px; border-radius: 3px; background: var(--cyan); opacity: .24; }
+
+@media (max-width: 720px) {
+  .ml-trend-panel { padding: 18px 14px; }
+  .ml-trend-header { align-items: stretch; flex-direction: column; gap: 15px; }
+  .ml-trend-controls select { min-width: 135px; }
+  .ml-trend-highlights { grid-template-columns: minmax(0, 1fr); }
+}

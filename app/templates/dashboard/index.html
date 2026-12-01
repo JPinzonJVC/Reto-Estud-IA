@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <title>{{ title }}</title>
   <link rel="stylesheet" href="/static/css/dashboard.css">
   <link rel="stylesheet" href="/static/react/app.css">
@@ -81,19 +82,24 @@
           <label>Periodo<select id="period-filter"><option value="">Todos los periodos</option></select></label>
           <label>Ejecutiva KAM<select id="kam-filter"><option value="">Todas las KAM</option></select></label>
           <label>Nivel<select id="level-filter"><option value="">Todos los niveles</option></select></label>
-          <label>Tipo<select id="tipo-filter"><option value="">Todos los tipos</option></select></label>
           <label>Sector<select id="sector-filter"><option value="">Todos los sectores</option></select></label>
-          <label>Subsector<select id="subsector-filter"><option value="">Todos los subsectores</option></select></label>
-          <label>Tamaño<select id="size-filter"><option value="">Todos los tamaños</option></select></label>
-          <label>Empleados<select id="employees-filter"><option value="">Todos los rangos</option></select></label>
-          <label>Semáforo<select id="semaphore-filter"><option value="">Todos los niveles</option></select></label>
-          <label>Estado<select id="membership-status-filter"><option value="">Todos los estados</option></select></label>
-          <label>País<select id="country-filter"><option value="">Todos los países</option></select></label>
-          <label>Ciudad empresa<select id="city-filter"><option value="">Todas las ciudades</option></select></label>
-          <label>Ciudad asistente<select id="event-city-filter"><option value="">Todas las ciudades</option></select></label>
           <label>Línea 2027<select id="line-filter"><option value="">Todas las líneas</option></select></label>
-          <label>Modalidad<select id="modality-filter"><option value="">Todas las modalidades</option></select></label>
           <button id="clear-filters" type="button" class="btn-reset">Limpiar filtros</button>
+          <details class="advanced-filters">
+            <summary>Filtros avanzados <span>Subsector, tamaño, ubicación y más</span></summary>
+            <div class="advanced-filter-grid">
+              <label>Tipo<select id="tipo-filter"><option value="">Todos los tipos</option></select></label>
+              <label>Subsector<select id="subsector-filter"><option value="">Todos los subsectores</option></select></label>
+              <label>Tamaño<select id="size-filter"><option value="">Todos los tamaños</option></select></label>
+              <label>Empleados<select id="employees-filter"><option value="">Todos los rangos</option></select></label>
+              <label>Semáforo<select id="semaphore-filter"><option value="">Todos los niveles</option></select></label>
+              <label>Estado<select id="membership-status-filter"><option value="">Todos los estados</option></select></label>
+              <label>País<select id="country-filter"><option value="">Todos los países</option></select></label>
+              <label>Ciudad empresa<select id="city-filter"><option value="">Todas las ciudades</option></select></label>
+              <label>Ciudad asistente<select id="event-city-filter"><option value="">Todas las ciudades</option></select></label>
+              <label>Modalidad<select id="modality-filter"><option value="">Todas las modalidades</option></select></label>
+            </div>
+          </details>
         </div>
       </section>
 

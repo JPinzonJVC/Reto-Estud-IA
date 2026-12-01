@@ -1,3 +1,43 @@
-﻿<section class="view-panel" data-view="ml" role="tabpanel" aria-label="Machine Learning">
+<section class="view-panel" data-view="ml" role="tabpanel" aria-label="Machine Learning">
+  <article class="panel ml-trend-panel" aria-labelledby="ml-trend-title">
+    <header class="ml-trend-header">
+      <div>
+        <p class="eyebrow">Tendencias para analistas</p>
+        <h2 id="ml-trend-title">Histórico y proyección mensual</h2>
+        <p class="ml-trend-subtitle">Explora los movimientos de membresía y una estimación para los próximos meses.</p>
+      </div>
+      <div class="ml-trend-controls">
+        <label>Métrica
+          <select id="ml-trend-metric">
+            <option value="altas_nuevas">Altas nuevas</option>
+            <option value="renovaciones_efectivas">Renovaciones</option>
+          </select>
+        </label>
+        <label>Proyectar
+          <select id="ml-trend-horizon">
+            <option value="3">3 meses</option>
+            <option value="6">6 meses</option>
+            <option value="9">9 meses</option>
+            <option value="12">12 meses</option>
+          </select>
+        </label>
+      </div>
+    </header>
+    <p id="ml-trend-status" class="ml-trend-status" aria-live="polite">Cargando serie mensual…</p>
+    <div class="ml-trend-highlights" aria-label="Indicadores de la proyección">
+      <article><span>Último dato observado</span><strong id="ml-trend-last">—</strong></article>
+      <article><span>Primer mes proyectado</span><strong id="ml-trend-next">—</strong></article>
+      <article><span>Cambio proyectado</span><strong id="ml-trend-change">—</strong></article>
+    </div>
+    <div id="ml-trend-chart" class="ml-trend-chart"></div>
+    <div class="ml-trend-legend" aria-label="Leyenda del gráfico">
+      <span><i class="ml-trend-dot observed"></i>Histórico observado</span>
+      <span><i class="ml-trend-dot projected"></i>Proyección</span>
+      <span><i class="ml-trend-band"></i>Rango de incertidumbre</span>
+    </div>
+    <p id="ml-trend-note" class="ml-trend-note"></p>
+  </article>
   <div id="ml-react-root" aria-live="polite"></div>
 </section>
+<link rel="stylesheet" href="/static/css/ml-trends.css">
+<script defer src="/static/js/ml-trends.js"></script>
