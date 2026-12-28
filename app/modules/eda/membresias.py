@@ -38,6 +38,9 @@ MAPA_CAT_A_NIVEL: dict[str, str] = {
     "personal": "Personal",
     "estándar colaborador": "Estándar Colaborador",
     "estandar colaborador": "Estándar Colaborador",
+    "conectar": "Conectar",
+    "crecer": "Crecer",
+    "liderar": "Liderar",
 }
 
 

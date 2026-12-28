@@ -71,6 +71,9 @@ function escapeHtml(text) {
     .replaceAll('"', '&quot;');
 }
 
+const drillAttrs = (filter, value, tab) =>
+  `data-drill-filter="${escapeHtml(filter)}" data-drill-value="${escapeHtml(value)}" data-drill-tab="${escapeHtml(tab)}"`;
+
 /* FLOATING TOOLTIP */
 const tooltipEl = byId('chart-tooltip');
 document.addEventListener('pointermove', (e) => {
@@ -160,14 +163,14 @@ function renderSemaphoreOverview(overview) {
   const pV = ((sem.VERDE / total) * 100).toFixed(1);
   byId('semaphore-overview').innerHTML = `
     <div class="stacked">
-      <i style="width:${pR}%;background:var(--danger)" data-tip="Riesgo ROJO: ${sem.ROJO} (${pR}%)"></i>
-      <i style="width:${pA}%;background:var(--gold)" data-tip="Riesgo AMARILLO: ${sem.AMARILLO} (${pA}%)"></i>
-      <i style="width:${pV}%;background:var(--teal)" data-tip="Saludable VERDE: ${sem.VERDE} (${pV}%)"></i>
+      <i class="drillable" role="button" tabindex="0" ${drillAttrs('semaphore-filter', 'ROJO', 'portfolio')} style="width:${pR}%;background:var(--danger)" data-tip="Riesgo ROJO: ${sem.ROJO} (${pR}%)"></i>
+      <i class="drillable" role="button" tabindex="0" ${drillAttrs('semaphore-filter', 'AMARILLO', 'portfolio')} style="width:${pA}%;background:var(--gold)" data-tip="Riesgo AMARILLO: ${sem.AMARILLO} (${pA}%)"></i>
+      <i class="drillable" role="button" tabindex="0" ${drillAttrs('semaphore-filter', 'VERDE', 'portfolio')} style="width:${pV}%;background:var(--teal)" data-tip="Saludable VERDE: ${sem.VERDE} (${pV}%)"></i>
     </div>
     <div class="sem-grid">
-      <div class="sem-box rojo"><strong>${sem.ROJO}</strong><span>Rojo Crítico (${pR}%)</span></div>
-      <div class="sem-box amarillo"><strong>${sem.AMARILLO}</strong><span>Amarillo (${pA}%)</span></div>
-      <div class="sem-box verde"><strong>${sem.VERDE}</strong><span>Verde Saludable (${pV}%)</span></div>
+      <button type="button" class="sem-box rojo drillable" ${drillAttrs('semaphore-filter', 'ROJO', 'portfolio')}><strong>${sem.ROJO}</strong><span>Rojo Crítico (${pR}%)</span></button>
+      <button type="button" class="sem-box amarillo drillable" ${drillAttrs('semaphore-filter', 'AMARILLO', 'portfolio')}><strong>${sem.AMARILLO}</strong><span>Amarillo (${pA}%)</span></button>
+      <button type="button" class="sem-box verde drillable" ${drillAttrs('semaphore-filter', 'VERDE', 'portfolio')}><strong>${sem.VERDE}</strong><span>Verde Saludable (${pV}%)</span></button>
     </div>
     <div class="nps-legend">
       <span>Ex-afiliados CRM: <b>${overview.ex_afiliados || 0}</b></span>
@@ -218,8 +221,8 @@ function renderInsightPanel() {
         const hR = (r.renovaciones_efectivas / maxV) * plotH;
         const hC = (r.retiros_cancelaciones / maxV) * plotH;
         return `<rect x="${gx}" y="${pad.t + plotH - hA}" width="${bw}" height="${hA}" rx="3" fill="var(--teal)" data-tip="${r.periodo_mes} · Altas nuevas: ${r.altas_nuevas}"/>
-                <rect x="${gx + bw + 2}" y="${pad.t + plotH - hR}" width="${bw}" height="${hR}" rx="3" fill="var(--brand)" data-tip="${r.periodo_mes} · Renovaciones: ${r.renovaciones_efectivas}"/>
-                <rect x="${gx + (bw + 2) * 2}" y="${pad.t + plotH - hC}" width="${bw}" height="${hC}" rx="3" fill="var(--danger)" data-tip="${r.periodo_mes} · Retiros: ${r.retiros_cancelaciones}"/>
+                <rect x="${gx + bw + 2}" y="${pad.t + plotH - hR}" width="${bw}" height="${hR}" rx="3" fill="var(--brand)" data-tip="${r.periodo_mes} · Renovaciones: ${r.renovaciones_efectivas}${r.tasa_renovacion_pct != null ? ' · ' + r.tasa_renovacion_pct + '% tasa renovación' : ''}"/>
+                <rect x="${gx + (bw + 2) * 2}" y="${pad.t + plotH - hC}" width="${bw}" height="${hC}" rx="3" fill="var(--danger)" data-tip="${r.periodo_mes} · Retiros: ${r.retiros_cancelaciones}${r.tasa_churn_pct != null ? ' · ' + r.tasa_churn_pct + '% tasa retiro' : ''}"/>
                 <text x="${gx + bw * 1.5 + 2}" y="${h - 9}" text-anchor="middle" font-size="9" font-weight="600" fill="var(--muted)">${escapeHtml(r.periodo_mes.slice(2))}</text>`;
       })
       .join('');
@@ -338,14 +341,14 @@ function renderInsightPanel() {
     ${pts
       .map(
         (p) =>
-          `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--surface)" stroke="var(--brand)" stroke-width="2.5" data-tip="${p.period} · ${p.val} asistencias"/>
+          `<circle class="drillable" role="button" tabindex="0" ${drillAttrs('period-filter', p.period, 'participation')} cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--surface)" stroke="var(--brand)" stroke-width="2.5" data-tip="${p.period} · ${p.val} asistencias"/>
            <text x="${p.x}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">${p.label}</text>`
       )
       .join('')}
     ${satPts
       .map(
         (p) =>
-          `<circle cx="${p.x}" cy="${p.y}" r="3.8" fill="var(--surface)" stroke="var(--cyan)" stroke-width="2.2" data-tip="${p.period} · Satisfacción ${p.val.toFixed(2)}"/>`
+          `<circle class="drillable" role="button" tabindex="0" ${drillAttrs('period-filter', p.period, 'experience')} cx="${p.x}" cy="${p.y}" r="3.8" fill="var(--surface)" stroke="var(--cyan)" stroke-width="2.2" data-tip="${p.period} · Satisfacción ${p.val.toFixed(2)}"/>`
       )
       .join('')}
   </svg>`;
@@ -362,7 +365,7 @@ function renderOverviewLines(audience) {
       .map((item) => {
         const afPct = (item.afiliados / max) * 100;
         const noAfPct = (item.no_afiliados / max) * 100;
-        return `<div class="bar-row"><span>${escapeHtml(item.linea_oferta)}</span>
+        return `<div class="bar-row drillable" role="button" tabindex="0" ${drillAttrs('line-filter', item.linea_oferta, 'participation')}><span>${escapeHtml(item.linea_oferta)}</span>
           <div class="track stacked-track">
             <div class="fill" style="width:${afPct}%" data-tip="${escapeHtml(item.linea_oferta)} · Afiliados: ${item.afiliados}"></div>
             <div class="fill lead" style="width:${noAfPct}%" data-tip="${escapeHtml(item.linea_oferta)} · Leads: ${item.no_afiliados}"></div>
@@ -406,9 +409,9 @@ function renderKamColumnChart(items, targetId) {
         k.responsable_nombre && !k.responsable_nombre.includes('Sin asignar')
           ? k.responsable_nombre
           : k.kam_id.replace('KAM-', '');
-      return `<rect x="${gx}" y="${pad.t + plotH - hAct}" width="${barW}" height="${hAct}" rx="6" fill="var(--brand)" data-tip="${escapeHtml(lbl)} · ${k.afiliados_activos} activos"/>
-              <rect x="${gx + barW + 3}" y="${pad.t + plotH - hSrv}" width="${barW}" height="${hSrv}" rx="6" fill="var(--teal)" data-tip="${escapeHtml(lbl)} · ${k.empresas_con_asistencia} con asistencia (${k.porcentaje_en_servicios}%)"/>
-              <rect x="${gx + (barW + 3) * 2}" y="${pad.t + plotH - hVen}" width="${barW}" height="${hVen}" rx="6" fill="var(--accent)" data-tip="${escapeHtml(lbl)} · ${k.vencen_90d} vencen en 90d"/>
+      return `<rect class="drillable" ${drillAttrs('kam-filter', k.kam_id, 'portfolio')} x="${gx}" y="${pad.t + plotH - hAct}" width="${barW}" height="${hAct}" rx="6" fill="var(--brand)" data-tip="${escapeHtml(lbl)} · ${k.afiliados_activos} activos"/>
+              <rect class="drillable" ${drillAttrs('kam-filter', k.kam_id, 'portfolio')} x="${gx + barW + 3}" y="${pad.t + plotH - hSrv}" width="${barW}" height="${hSrv}" rx="6" fill="var(--teal)" data-tip="${escapeHtml(lbl)} · ${k.empresas_con_asistencia} con asistencia (${k.porcentaje_en_servicios}%)"/>
+              <rect class="drillable" ${drillAttrs('kam-filter', k.kam_id, 'portfolio')} x="${gx + (barW + 3) * 2}" y="${pad.t + plotH - hVen}" width="${barW}" height="${hVen}" rx="6" fill="var(--accent)" data-tip="${escapeHtml(lbl)} · ${k.vencen_90d} vencen en 90d"/>
               <text x="${gx + barW * 1.5 + 3}" y="${h - 12}" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">${escapeHtml(lbl.slice(0, 9))}</text>`;
     })
     .join('');
@@ -489,11 +492,13 @@ function renderDistribution(dist) {
   const target = byId('distribution-view');
   const desc = byId('distribution-description');
   const mapCfg = {
-    nivel: { list: dist.por_nivel || [], key: 'nivel', mode: 'donut', title: 'nivel de membresía' },
-    tamano: { list: dist.por_tamano || [], key: 'tamano', mode: 'donut', title: 'tamaño empresarial' },
-    empleados: { list: dist.por_rango_empleados || [], key: 'rango_empleados', mode: 'bars', title: 'rango de empleados' },
-    sector: { list: dist.por_sector || [], key: 'sector', mode: 'bars', title: 'sector económico' },
-    subsector: { list: dist.por_subsector || [], key: 'subsector', mode: 'bars', title: 'subsector económico' },
+    nivel: { list: dist.por_nivel || [], key: 'nivel', filter: 'level-filter', mode: 'donut', title: 'nivel de membresía' },
+    tipo: { list: dist.por_tipo || [], key: 'tipo', filter: 'tipo-filter', mode: 'bars', title: 'tipo de membresía' },
+    tamano: { list: dist.por_tamano || [], key: 'tamano', filter: 'size-filter', mode: 'donut', title: 'tamaño empresarial' },
+    empleados: { list: dist.por_rango_empleados || [], key: 'rango_empleados', filter: 'employees-filter', mode: 'bars', title: 'rango de empleados' },
+    sector: { list: dist.por_sector || [], key: 'sector', filter: 'sector-filter', mode: 'bars', title: 'sector económico' },
+    subsector: { list: dist.por_subsector || [], key: 'subsector', filter: 'subsector-filter', mode: 'bars', title: 'subsector económico' },
+    ciudad: { list: dist.por_ciudad || [], key: 'ciudad', filter: 'city-filter', mode: 'bars', title: 'ciudad de empresa' },
   };
   const cfg = mapCfg[state.distView] || mapCfg.nivel;
   const items = cfg.list;
@@ -505,7 +510,7 @@ function renderDistribution(dist) {
       items
         .map(
           (i) =>
-            `<div class="bar-row"><span title="${escapeHtml(i[cfg.key])}">${escapeHtml(i[cfg.key])}</span><div class="track"><div class="fill" style="width:${(i.empresas / max) * 100}%" data-tip="${escapeHtml(i[cfg.key])}: ${i.empresas} (${i.porcentaje}%)"></div></div><b>${i.empresas} <small>(${i.porcentaje}%)</small></b></div>`
+            `<div class="bar-row drillable" role="button" tabindex="0" ${drillAttrs(cfg.filter, i[cfg.key], 'portfolio')}><span title="${escapeHtml(i[cfg.key])}">${escapeHtml(i[cfg.key])}</span><div class="track"><div class="fill" style="width:${(i.empresas / max) * 100}%" data-tip="${escapeHtml(i[cfg.key])}: ${i.empresas} (${i.porcentaje}%)"></div></div><b>${i.empresas} <small>(${i.porcentaje}%)</small></b></div>`
         )
         .join('') || '<p>Sin datos para este criterio.</p>'
     }</div>`;
@@ -528,7 +533,7 @@ function renderDistribution(dist) {
        <ul class="legend">${items
          .map(
            (item, idx) =>
-             `<li><i style="background:${colors[idx % colors.length]}"></i><span>${escapeHtml(item[cfg.key])}</span><b>${item.empresas} (${item.porcentaje}%)</b></li>`
+           `<li class="drillable" role="button" tabindex="0" ${drillAttrs(cfg.filter, item[cfg.key], 'portfolio')}><i style="background:${colors[idx % colors.length]}"></i><span>${escapeHtml(item[cfg.key])}</span><b>${item.empresas} (${item.porcentaje}%)</b></li>`
          )
          .join('')}</ul></div>`
     : '<p>Sin datos para estos filtros.</p>';
@@ -926,9 +931,9 @@ function renderSatisfaction(items) {
     items
       .map(
         (item) =>
-          `<tr><td>${escapeHtml(item.periodo_mes || 'Sin periodo')}</td><td>${escapeHtml(item.tipo_encuesta || 'POST_EVENTO')}</td><td>${item.respuestas}</td><td><strong>${item.promedio_satisfaccion}</strong></td><td>${item.satisfaccion_alta_pct ?? 0}%</td><td>+${item.nps_adaptado_1_5}</td><td>${item.nps_oficial_0_10 !== null && item.nps_oficial_0_10 !== undefined ? item.nps_oficial_0_10 : '<span class="sem-pill NO_APLICA">Pendiente 0–10</span>'}</td></tr>`
+          `<tr><td>${escapeHtml(item.periodo_mes || 'Sin periodo')}</td><td>${escapeHtml(item.nombre_evento || '—')}</td><td>${escapeHtml(item.linea_oferta || '—')}</td><td>${escapeHtml(item.tipo_encuesta || 'POST_EVENTO')}</td><td>${item.respuestas}</td><td><strong>${item.promedio_satisfaccion}</strong></td><td>${item.satisfaccion_alta_pct ?? 0}%</td><td>+${item.nps_adaptado_1_5}</td><td>${item.nps_oficial_0_10 !== null && item.nps_oficial_0_10 !== undefined ? item.nps_oficial_0_10 : '<span class="sem-pill NO_APLICA">Pendiente 0–10</span>'}</td></tr>`
       )
-      .join('') || '<tr><td colspan="7">Sin encuestas para este periodo.</td></tr>';
+      .join('') || '<tr><td colspan="9">Sin encuestas para este periodo.</td></tr>';
 }
 
 async function refreshCommSegmentsOnly() {
@@ -964,6 +969,7 @@ async function refresh() {
   const period = byId('period-filter').value;
   const kam = byId('kam-filter').value;
   const level = byId('level-filter').value;
+  const tipo = byId('tipo-filter').value;
   const sector = byId('sector-filter').value;
   const subsector = byId('subsector-filter').value;
   const size = byId('size-filter').value;
@@ -999,6 +1005,7 @@ async function refresh() {
           query({
             kam_id: kam,
             nivel_membresia: level,
+            tipo_membresia: tipo,
             sector,
             subsector,
             tamano_empresa: size,
@@ -1018,13 +1025,14 @@ async function refresh() {
         endpoints.audience +
           query({ ...dates, kam_id: kam, ciudad_evento: eventCity, linea_oferta: line, modalidad: modality })
       ),
-      request(endpoints.pillars + query({ kam_id: kam, nivel_membresia: level, sector, pais: country })),
-      request(endpoints.kams),
+      request(endpoints.pillars + query({ kam_id: kam, nivel_membresia: level, tipo_membresia: tipo, sector, pais: country })),
+      request(endpoints.kams + query({ kam_id: kam, nivel_membresia: level, tipo_membresia: tipo, sector, pais: country })),
       request(
         endpoints.distribution +
           query({
             kam_id: kam,
             nivel_membresia: level,
+            tipo_membresia: tipo,
             sector,
             subsector,
             tamano_empresa: size,
@@ -1035,7 +1043,7 @@ async function refresh() {
       ),
       request(endpoints.evolution + query({ kam_id: kam })),
       request(endpoints.eventKpis + query({ linea_oferta: line, modalidad: modality })),
-      request(endpoints.segmentKpis + query({ dimension: state.segDim, kam_id: kam, pais: country })),
+      request(endpoints.segmentKpis + query({ dimension: state.segDim, kam_id: kam, pais: country, tipo_membresia: tipo })),
       request(
         endpoints.commSegments +
           query({ segmento_codigo: state.commSegment, kam_id: kam, solo_aptos: state.habeasOnly ? 'true' : '' })
@@ -1089,8 +1097,8 @@ async function initialize() {
     byId('data-date').textContent = `Corte ${overview.fecha_referencia}`;
     byId('active-count').textContent = overview.afiliados_activos;
     byId('retention-detail').textContent = `${overview.tasa_retencion_historica_pct}% permanencia histórica`;
-    byId('service-rate').textContent = `${overview.porcentaje_afiliados_en_servicios}%`;
-    byId('service-detail').textContent = `${overview.empresas_con_servicio} de ${overview.afiliados_activos} activos`;
+    byId('service-rate').textContent = `${overview.porcentaje_afiliados_en_servicios_trimestre ?? overview.porcentaje_afiliados_en_servicios}%`;
+    byId('service-detail').textContent = `${overview.empresas_con_servicio_trimestre ?? overview.empresas_con_servicio} ult. trimestre · ${overview.empresas_con_servicio} anual / ${overview.afiliados_activos} activos`;
     byId('expiring-count').textContent = overview.vencimientos_proximos['90'];
     byId('risk-red-detail').textContent = `${overview.semaforo_riesgo?.ROJO || 0} en semáforo rojo`;
     byId('source-caption').textContent = `DWH activo (${overview.fuente_datos}) · Silver 3NF + Gold Estrella.`;
@@ -1103,6 +1111,7 @@ async function initialize() {
     );
     appendOptions(byId('kam-filter'), flt.kams);
     appendOptions(byId('level-filter'), flt.niveles_membresia);
+    appendOptions(byId('tipo-filter'), flt.tipos_membresia);
     appendOptions(byId('sector-filter'), flt.sectores);
     appendOptions(byId('subsector-filter'), flt.subsectores);
     appendOptions(byId('size-filter'), flt.tamanos_empresa);
@@ -1138,6 +1147,34 @@ document.querySelectorAll('[data-tab-target]').forEach((el) =>
     setActiveTab(el.dataset.tabTarget);
   })
 );
+document.addEventListener('click', (event) => {
+  const target = event.target.closest?.('[data-drill-filter]');
+  if (!target) return;
+  const select = byId(target.dataset.drillFilter);
+  if (!select) return;
+  if (![...select.options].some((option) => option.value === target.dataset.drillValue)) {
+    const option = document.createElement('option');
+    option.value = target.dataset.drillValue;
+    option.textContent = target.dataset.drillValue;
+    select.append(option);
+  }
+  select.value = target.dataset.drillValue;
+  if (select.value !== target.dataset.drillValue) return;
+  const advanced = select.closest('.advanced-filters');
+  if (advanced) advanced.open = true;
+  const drawer = byId('filters-drawer');
+  drawer.hidden = false;
+  byId('toggle-filters-btn').setAttribute('aria-expanded', 'true');
+  setActiveTab(target.dataset.drillTab);
+  refresh();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const target = event.target.closest?.('[data-drill-filter][role="button"]');
+  if (!target) return;
+  event.preventDefault();
+  target.click();
+});
 document.querySelectorAll('.filters select').forEach((el) => el.addEventListener('change', refresh));
 byId('clear-filters').addEventListener('click', () => {
   document.querySelectorAll('.filters select').forEach((el) => {
@@ -1173,6 +1210,12 @@ document.querySelectorAll('[data-insight]').forEach((btn) =>
     document.querySelectorAll('[data-insight]').forEach((b) => b.classList.remove('is-active'));
     btn.classList.add('is-active');
     state.insight = btn.dataset.insight;
+    const jump = byId('overview-insight-link');
+    if (jump) {
+      const satisfaction = state.insight === 'nps';
+      jump.dataset.tabTarget = satisfaction ? 'experience' : 'participation';
+      jump.innerHTML = `${satisfaction ? 'Ver satisfacción y NLP' : 'Ver eventos y tendencias'} <span aria-hidden="true">↗</span>`;
+    }
     renderInsightPanel();
   })
 );

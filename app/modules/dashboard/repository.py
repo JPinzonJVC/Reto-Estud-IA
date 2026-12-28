@@ -42,6 +42,7 @@ def _filtrar_empresas_360(df: pd.DataFrame, filtros: dict[str, Any]) -> pd.DataF
     pares = (
         ("kam_id", "kam_id"),
         ("nivel_membresia", "nivel_membresia"),
+        ("tipo_membresia", "segmento_membresia"),
         ("sector", "sector_economico"),
         ("subsector", "subsector_economico"),
         ("tamano_empresa", "tamano_empresa"),
@@ -103,6 +104,7 @@ class DashboardSilverRepository:
         return {
             "kams": lista_distintos(emp, "kam_id"),
             "niveles_membresia": lista_distintos(emp, "nivel_membresia"),
+            "tipos_membresia": lista_distintos(emp, "segmento_membresia"),
             "sectores": lista_distintos(emp, "sector_economico"),
             "subsectores": lista_distintos(emp, "subsector_economico"),
             "tamanos_empresa": lista_distintos(emp, "tamano_empresa"),
@@ -118,11 +120,20 @@ class DashboardSilverRepository:
             "ciudades_evento": lista_distintos(asi, "nombre_ciudad_asistente"),
         }
 
-    def obtener_resumen(self, fecha_referencia: date) -> dict[str, Any]:
+    def obtener_resumen(
+        self, fecha_referencia: date, **filtros: Any
+    ) -> dict[str, Any]:
         """Calcula los KPIs ejecutivos de afiliación, semáforo, eventos y NPS."""
-        emp = self.snap.dim_empresa_360
-        asi = self.snap.fact_asistencias_bi
-        enc = self.snap.fact_encuestas_bi
+        emp = _filtrar_empresas_360(self.snap.dim_empresa_360, filtros)
+        asi = _filtrar_asistencias_bi(self.snap.fact_asistencias_bi, filtros)
+        enc = self.snap.fact_encuestas_bi.copy()
+        if not enc.empty:
+            if filtros.get("fecha_desde"):
+                enc = enc[enc["fecha_encuesta"].fillna("") >= str(filtros["fecha_desde"])]
+            if filtros.get("fecha_hasta"):
+                enc = enc[enc["fecha_encuesta"].fillna("") <= str(filtros["fecha_hasta"])]
+            if filtros.get("modalidad"):
+                enc = enc[enc["modalidad_encuesta"] == filtros["modalidad"]]
         ref = fecha_referencia.isoformat()
 
         act = emp[emp["es_membresia_activa"].eq(True)] if not emp.empty else emp
@@ -155,6 +166,16 @@ class DashboardSilverRepository:
         con_serv = (
             int((pd.to_numeric(act["total_eventos_anio"], errors="coerce") > 0).sum())
             if not act.empty
+            else 0
+        )
+        con_serv_trim = (
+            int(
+                (
+                    pd.to_numeric(act["asistencias_ultimo_trimestre"], errors="coerce")
+                    > 0
+                ).sum()
+            )
+            if not act.empty and "asistencias_ultimo_trimestre" in act.columns
             else 0
         )
         emp_unicas = int(asi["id_empresa"].dropna().nunique()) if not asi.empty else 0
@@ -203,9 +224,13 @@ class DashboardSilverRepository:
                 "VERDE": int(sem_counts.get("VERDE", 0)),
             },
             "empresas_con_servicio": con_serv,
+            "empresas_con_servicio_trimestre": con_serv_trim,
             "empresas_unicas_asistentes": emp_unicas,
             "porcentaje_afiliados_en_servicios": (
                 round(con_serv / n_act * 100.0, 2) if n_act else 0.0
+            ),
+            "porcentaje_afiliados_en_servicios_trimestre": (
+                round(con_serv_trim / n_act * 100.0, 2) if n_act else 0.0
             ),
             "total_asistencias": int(len(asi)),
             "asistentes_afiliados": af_asist,
@@ -346,7 +371,10 @@ class DashboardSilverRepository:
             return []
 
         ev_map = {
-            int(r["id_evento"]): str(r["nombre_evento"])
+            int(r["id_evento"]): (
+                str(r["nombre_evento"]),
+                _limpiar_val(r.get("linea_oferta_2027")),
+            )
             for _, r in self.snap.silver_eventos.iterrows()
         }
         salida: list[dict[str, Any]] = []
@@ -374,10 +402,12 @@ class DashboardSilverRepository:
             )
             ev_num = int(str(id_ev))
             ev_id_clean = ev_num if ev_num != -1 else None
+            ev_info = ev_map.get(ev_id_clean) if ev_id_clean else None
             salida.append(
                 {
                     "id_evento": ev_id_clean,
-                    "nombre_evento": ev_map.get(ev_id_clean) if ev_id_clean else None,
+                    "nombre_evento": ev_info[0] if ev_info else None,
+                    "linea_oferta": ev_info[1] if ev_info else None,
                     "periodo_mes": str(per),
                     "tipo_encuesta": str(t_enc),
                     "respuestas": n_resp,
@@ -597,7 +627,9 @@ class DashboardSilverRepository:
             "empresas_con_dato_mujeres": int(len(muj)),
         }
 
-    def obtener_resumen_kams(self, fecha_referencia: date) -> list[dict[str, Any]]:
+    def obtener_resumen_kams(
+        self, fecha_referencia: date, **filtros: Any
+    ) -> list[dict[str, Any]]:
         """Construye comparativa de cartera, semáforo de riesgo y uso por KAM."""
         kams = self.snap.silver_kams
         if kams.empty:
@@ -605,7 +637,7 @@ class DashboardSilverRepository:
 
         ref = fecha_referencia.isoformat()
         lim90 = (fecha_referencia + timedelta(days=90)).isoformat()
-        emp = self.snap.dim_empresa_360
+        emp = _filtrar_empresas_360(self.snap.dim_empresa_360, filtros)
         act = emp[emp["es_membresia_activa"].eq(True)] if not emp.empty else emp
         asist_kam = (
             self.snap.fact_asistencias_bi.groupby("kam_id_asistencia").size().to_dict()
@@ -748,10 +780,12 @@ class DashboardSilverRepository:
             "fecha_referencia": ref,
             "total_activos": n_act,
             "por_nivel": _agrupar("nivel_membresia", "nivel", 10),
+            "por_tipo": _agrupar("segmento_membresia", "tipo", 10),
             "por_sector": _agrupar("sector_economico", "sector", 10),
             "por_subsector": _agrupar("subsector_economico", "subsector", 10),
             "por_tamano": _agrupar("tamano_empresa", "tamano", 8),
             "por_rango_empleados": _agrupar("rango_empleados", "rango_empleados", 8),
+            "por_ciudad": _agrupar("nombre_ciudad", "ciudad", 10),
             "vencimientos_global": global_v,
             "vencimientos_por_kam": venc_kam,
         }
@@ -868,11 +902,17 @@ class DashboardSilverRepository:
         dimension: str = "sector_economico",
         kam_id: str | None = None,
         pais: str | None = None,
+        tipo_membresia: str | None = None,
         top_n: int = 15,
     ) -> dict[str, Any]:
         """Retorna KPIs por sector, subsector, tamaño, rango empleados o nivel."""
         return calcular_kpis_segmentos_empresariales(
-            self.snap, dimension=dimension, kam_id=kam_id, pais=pais, top_n=top_n
+            self.snap,
+            dimension=dimension,
+            kam_id=kam_id,
+            pais=pais,
+            tipo_membresia=tipo_membresia,
+            top_n=top_n,
         )
 
     def obtener_kpis_tipo_evento(

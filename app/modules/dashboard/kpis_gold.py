@@ -153,6 +153,7 @@ def calcular_kpis_segmentos_empresariales(
     dimension: str = "sector_economico",
     kam_id: str | None = None,
     pais: str | None = None,
+    tipo_membresia: str | None = None,
     top_n: int = 15,
 ) -> dict[str, Any]:
     """Calcula KPIs por sector, subsector, tamaño de empresa, empleados o nivel.
@@ -162,6 +163,7 @@ def calcular_kpis_segmentos_empresariales(
         dimension: Nombre o alias de la dimensión empresarial a agrupar.
         kam_id: Filtro opcional por ejecutiva KAM.
         pais: Filtro opcional por país.
+        tipo_membresia: Filtro opcional por tipo/segmento de membresía.
         top_n: Máximo de categorías a retornar ordenadas por afiliados activos.
 
     Returns:
@@ -177,6 +179,8 @@ def calcular_kpis_segmentos_empresariales(
         df = df[df["kam_id"] == kam_id]
     if pais:
         df = df[df["nombre_pais"] == pais]
+    if tipo_membresia and "segmento_membresia" in df.columns:
+        df = df[df["segmento_membresia"] == tipo_membresia]
 
     df["_cat"] = df[col].fillna("Sin clasificar").replace("", "Sin clasificar")
     items = [

@@ -63,6 +63,7 @@ def get_silver_filters(db: Session = Depends(get_db)) -> dict[str, list[str]]:
         for key in (
             "kams",
             "niveles_membresia",
+            "tipos_membresia",
             "sectores",
             "subsectores",
             "tamanos_empresa",
@@ -79,6 +80,7 @@ def get_silver_filters(db: Session = Depends(get_db)) -> dict[str, list[str]]:
 def get_silver_portfolio(
     kam_id: str | None = None,
     nivel_membresia: str | None = None,
+    tipo_membresia: str | None = None,
     sector: str | None = None,
     subsector: str | None = None,
     tamano_empresa: str | None = None,
@@ -96,6 +98,7 @@ def get_silver_portfolio(
     return DashboardSilverRepository(db).listar_afiliados(
         kam_id=kam_id,
         nivel_membresia=nivel_membresia,
+        tipo_membresia=tipo_membresia,
         sector=sector,
         subsector=subsector,
         tamano_empresa=tamano_empresa,
@@ -140,6 +143,7 @@ def get_silver_renewals(
 def get_silver_pillars(
     kam_id: str | None = None,
     nivel_membresia: str | None = None,
+    tipo_membresia: str | None = None,
     sector: str | None = None,
     pais: str | None = None,
     db: Session = Depends(get_db),
@@ -149,6 +153,7 @@ def get_silver_pillars(
     Args:
         kam_id: Identificador opcional de la ejecutiva KAM.
         nivel_membresia: Nivel de membresía opcional.
+        tipo_membresia: Tipo o segmento de membresía opcional.
         sector: Sector económico opcional.
         pais: País de la empresa opcional.
         db: Sesión PostgreSQL inyectada mediante ``Depends(get_db)``.
@@ -160,6 +165,7 @@ def get_silver_pillars(
     return DashboardSilverRepository(db).obtener_pilares_y_comunidades(
         kam_id=kam_id,
         nivel_membresia=nivel_membresia,
+        tipo_membresia=tipo_membresia,
         sector=sector,
         pais=pais,
     )
@@ -168,10 +174,24 @@ def get_silver_pillars(
 @affiliates_router.get("/silver/kam-summary")
 def get_silver_kam_summary(
     fecha_referencia: date = Query(default=date(2026, 11, 13)),
+    kam_id: str | None = None,
+    nivel_membresia: str | None = None,
+    tipo_membresia: str | None = None,
+    sector: str | None = None,
+    ciudad: str | None = None,
+    pais: str | None = None,
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:
     """Retorna comparativa de cartera, participación y renovaciones por KAM."""
-    return DashboardSilverRepository(db).obtener_resumen_kams(fecha_referencia)
+    return DashboardSilverRepository(db).obtener_resumen_kams(
+        fecha_referencia,
+        kam_id=kam_id,
+        nivel_membresia=nivel_membresia,
+        tipo_membresia=tipo_membresia,
+        sector=sector,
+        ciudad=ciudad,
+        pais=pais,
+    )
 
 
 @affiliates_router.get("/silver/distribution")
@@ -179,6 +199,7 @@ def get_silver_distribution(
     fecha_referencia: date = Query(default=date(2026, 11, 13)),
     kam_id: str | None = None,
     nivel_membresia: str | None = None,
+    tipo_membresia: str | None = None,
     sector: str | None = None,
     subsector: str | None = None,
     tamano_empresa: str | None = None,
@@ -192,6 +213,7 @@ def get_silver_distribution(
         fecha_referencia=fecha_referencia,
         kam_id=kam_id,
         nivel_membresia=nivel_membresia,
+        tipo_membresia=tipo_membresia,
         sector=sector,
         subsector=subsector,
         tamano_empresa=tamano_empresa,
