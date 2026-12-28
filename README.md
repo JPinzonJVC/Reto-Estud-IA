@@ -12,6 +12,7 @@ Plataforma modular para **análisis de datos, modelos de Machine Learning (Churn
 ---
 
 ## 📋 Tabla de Contenidos
+- [Vista Previa de la Aplicación en Ejecución](#-vista-previa-de-la-aplicación-en-ejecución)
 - [Diagrama de Flujo del Proyecto](#-diagrama-de-flujo-del-proyecto)
 - [Estructura del Proyecto](#-estructura-del-proyecto)
 - [Diagrama ERM de la Base de Datos (26 Tablas: Silver 3NF + Gold Estrella + Audit)](#-diagrama-erm-de-la-base-de-datos-26-tablas-silver-3nf--gold-estrella--audit)
@@ -22,6 +23,16 @@ Plataforma modular para **análisis de datos, modelos de Machine Learning (Churn
 - [Instalación y Configuración Local](#-instalación-y-configuración-local)
 - [Ejecución de Checks y Pruebas](#-ejecución-de-checks-y-pruebas)
 - [Despliegue con Docker y PostgreSQL](#-despliegue-con-docker-y-postgresql)
+
+---
+
+## 🎬 Vista Previa de la Aplicación en Ejecución
+
+Recorrido visual del tablero ejecutivo **ACTHO 360** (`/dashboard`) en ejecución sobre el DWH Medallion (**Resumen Ejecutivo**, **Eventos y KPIs**, **Sectores y Cartera**, **Satisfacción y NLP**, **Modelos ML con proyección de tendencias**, **Orquestación Prefect & Medallion** y soporte de **tema oscuro / claro**):
+
+<p align="center">
+  <img src="docs/assets/actho360-demo.gif" alt="Demo en ejecución del Dashboard Ejecutivo ACTHO 360" width="100%" />
+</p>
 
 ---
 
